@@ -9,4 +9,5 @@ joints_data/
 recordings/
 db_session/
 analysis/out/
+analysis/tsfresh/out/
 temp/
