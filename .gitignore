@@ -10,4 +10,6 @@ recordings/
 db_session/
 analysis/out/
 analysis/tsfresh/out/
+analysis/freezing/
+analysis/window/
 temp/

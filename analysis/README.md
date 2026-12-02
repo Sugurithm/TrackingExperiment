@@ -31,3 +31,16 @@
  - 目的: 画面上のターゲットの運動方向ごとの関節寄与率及び，関節時間遅れ
  - 注意?:
   - 反応遅延等による手先と標的のズレを含んだ状態で，移動方向に対して身体各部がどのように動員されたかを分析
+### tsfresh/（tsfresh_1〜5）
+ - 目的: tsfresh で「関節の動き」と「追従の成績（rms・remnant）」の関係を網羅的に探す．設定は tsfresh_config.py だけで変える
+ - 流れ（上から順に実行．出力は analysis/tsfresh/out/tsfresh/<ステップ>/）
+  - tsfresh_1_dataset.py: 関節座標 → long 形式，試行の一覧（meta），目的変数（y）
+  - tsfresh_2_extract.py: 特徴量の表（試行 × 約 11,700）
+  - tsfresh_3_explore.py: 探索（seed 1・2）．順位付けと候補の選択
+  - tsfresh_4_confirm.py: 確認（seed 3）．候補だけを検定
+  - tsfresh_5_noise_check.py: 確認された関節の特徴量（elbow_Z の道のり，wrist_X/Z の約 1.9 Hz のパワーなど）が，本物の動きか計測ノイズかを調べる
+ - ステップ5の処理（対象チャンネル: elbow_X/Y/Z，wrist_X/Z，mcp3_X/Y/Z．mcp3 は手そのものなので方法が働くかの陽性対照）
+  - ① 静止区間との比較: trial_00_static_pre（マウスを握って10秒静止）を同じ前処理で読み，1秒あたりの道のりと 1〜3 Hz のパワーの「課題 / 静止」の比を出す（static_ratio.csv / .png）
+  - ② カーソルとの同期（決め手）: 関節とカーソルの残差 rem_x・rem_y に 1〜3 Hz の帯域通過をかけ，相互相関（±0.5 s）とコヒーレンスを計算．関節側を 2 s 以上巡回シフトした 1000 回を帰無分布にして p 値を出す．計測ノイズはカーソルと時間的にそろわないので，同期があれば本物の動きを含む（sync.csv，sync_summary.csv，sync.png）
+  - ③ 骨の長さの揺れとの比較: 上腕長・前腕長の揺れ（ノイズの目安）と手の速さ（ブレの目安）を求め，「帯域 × seed」の平均を引いた 54 試行で Kendall の τ と順位の重回帰（remnant ~ 対象の量 + 骨の揺れ + 手の速さ）．elbow_Z の道のりが features.pkl と一致するかも確かめる（bone.csv，bone_summary.csv，bone.png）
+ - 実行: `python analysis/tsfresh/tsfresh_5_noise_check.py`（ステップ1・2の出力を読む．約1分）
